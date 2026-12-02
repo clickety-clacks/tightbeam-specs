@@ -313,7 +313,7 @@ parameter is invalid. An unlisted query key returns `400 invalid_filter`.
 | archetypes | `skill`, `host`, `harness` |
 | guidance | `name` exact |
 | rails | `mode`, `tool` |
-| harness processes | `sessionKey`, `host`, `harness`, `provider`, `model`, `state` |
+| harness processes | exact `host`, exact stored `harness`, `state` |
 | devices | `status`, `userId` |
 
 An unknown enum returns `400 invalid_filter`. An unknown exact-id filter returns
@@ -366,7 +366,7 @@ bounds. `limit` defaults to 50 and clamps at 500.
 | archetypes | `(name)` |
 | guidance | `(name)` |
 | rails | `(name)` |
-| harness processes | `(startedAt,id)` |
+| harness processes | `(createdAt,id)`, with the stored launch ID as the tiebreaker |
 | devices | `(createdAt,deviceId)` |
 
 `/api/org`, harness catalog, coordination share, work-item trace, digest

@@ -294,7 +294,7 @@ mutate this field.
 | rails | name, on, mode, tool, pattern, text, dependencyVersion | — | — | — | none |
 | config | key, value | updatedAt, rowVersion | — | — | value |
 | host environment | host, harness, name, value | updatedAt, rowVersion | valuePresent | — | value |
-| harness processes | id, sessionKey, host, harness, provider, model, state | pid, startedAt, endedAt, rowVersion | — | — | pid, endedAt |
+| harness processes | id, host, harness, state | pid, createdAt, resolvedAt | — | — | pid, resolvedAt |
 
 ### Core stored resources
 
@@ -394,9 +394,11 @@ canonical REST and notices; legacy response shapes remain unchanged.
 - identity state: `ready|relearn_conflicted`; kungfu status:
   `available|installed`.
 - rail on: `tool-call`; rail mode: `gate`.
-- harness, provider, model, effort, and context strings must exist in the
-  served harness catalog at serialization time. An absent catalog value is a
-  schema error, not a new enum member.
+- A harness-process item carries the exact stored launch-ledger `harness`
+  string and serializes it independently of the live harness catalog.
+- For other resources, harness, provider, model, effort, and context strings
+  must exist in the served harness catalog at serialization time. An absent
+  catalog value is a schema error, not a new enum member.
 
 ## Canonical array and map order
 
