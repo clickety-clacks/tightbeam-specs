@@ -18,13 +18,16 @@ The operator ruled the gap a deficit.
    ACTIVE credential per provider, of either kind. Kind is host-local config —
    satellite A may run claude on an API key while satellite B runs it on a
    subscription token. No global assumption anywhere.
-2. **The active kind is reported to the client over clawline.** Per SESSION —
-   a session's kind is the kind active for {its host, its harness's provider}
-   at read time. Wire: camelCase like everything else on the clawline wire
-   (`credentialKind: "apiKey" | "subscription"`), surfaced wherever the
-   session's display/status shape already reports harness and model, and in
-   session-status reads. Absence of a credential reports as its own state,
-   not as a missing field.
+2. **Session status reports the host-local credential kind.**
+   `display.credentialKind` is present and is `"apiKey"` or
+   `"subscription"` for a readable credential, or `"none"` for a
+   resolved owner with no credential on the session's host. An unavailable
+   resident harness uses the retained harness and provider to resolve a
+   known owner. An unresolved owner yields JSON `null`. A resolved owner
+   can report a banked kind while its adapter is dormant. An unreadable
+   credential store for a resolved owner retains its existing error.
+   `display.provider` remains the recorded session provider, while each
+   offered `modelCatalog.models` row carries its own provider.
 3. **Every credential-consuming seam dispatches on kind.** Known seams and
    their per-kind shapes (verified where noted):
    - claude env injection: subscription → `CLAUDE_CODE_OAUTH_TOKEN`;
@@ -68,8 +71,13 @@ The operator ruled the gap a deficit.
 2. Mixed fleet: gateway on subscription, satellite on API key (or reverse) —
    catalogs per host reflect each host's own kind; spawns validate correctly
    (per-host-catalogs already keys this).
-3. A client reading session status sees `credentialKind` for its session's
-   host, and the value flips when the host's active credential changes kind.
+3. A client reading session status sees the host's current kind for the
+   resolved owner. The reported kind changes when the host's credential
+   changes kind. For an unavailable resident, a known owner with no
+   credential yields `"none"`, a readable banked key yields `"apiKey"`,
+   and an unresolved owner yields a present JSON `null`. With a mixed
+   provider catalog, the display preserves the session provider and each
+   offered model reports its catalog provider.
 4. API-key onboarding: non-interactive, validates live before banking,
    failure names the provider/host/kind.
 5. Metadata records kind; nothing sniffs file shape to infer it.

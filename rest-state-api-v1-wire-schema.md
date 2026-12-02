@@ -171,7 +171,8 @@ typed J below and still passes SR2/SR6 secret exclusion.
 - `SessionOverrides`: `{skillsAdd:A<S>, guidanceExtra:S|null}`.
 - `HarnessOption`: `{title:S,value:S,enabled:B}`. `title` equals `value`.
 - `SetHarnessUnsupported`: `{supported:false,reason:S}`; `reason` is exactly
-  `session is not active` or `no alternate harness is registered`.
+  `session is not active`, `resident harness is not enabled`, or
+  `no alternate harness is registered`.
 - `SetHarnessSupported`:
   `{supported:true,options:A<O<HarnessOption>>}`.
 - `SessionCapabilities`:
@@ -369,11 +370,11 @@ and the applicable route and catalog rules.
 - session kind: `main|dm|custom`; session state: `active|retired`.
 - message role: `user|assistant`; attentionTier: `-1|0|1`.
 - messageType current producer values: `assistant|substrate|marker|agent`.
-  This discriminator is one of the two open reader domains in this file;
+  This discriminator is one of the two open reader discriminators;
   missing and unrecognized values use the `assistant` fallback defined above.
 - `TransitionMarker.kind` current producer values:
   `harness-switch|model-retune|session-restart|context-compacted`. This is the
-  second open reader domain (TR5): a reader accepts an unrecognized kind
+  second open reader discriminator (TR5): a reader accepts an unrecognized kind
   string and shows the message `content`.
 - tool-call status: `pending|in_progress|completed|failed`;
   `ToolCallTruncation.field`: `rawInput|rawOutput|content`. Tool-call `kind`
@@ -409,9 +410,45 @@ and the applicable route and catalog rules.
 - rail on: `tool-call`; rail mode: `gate`.
 - A harness-process item carries the exact stored launch-ledger `harness`
   string and serializes it independently of the live harness catalog.
-- For other resources, harness, provider, model, effort, and context strings
-  must exist in the served harness catalog at serialization time. An absent
-  catalog value is a schema error, not a new enum member.
+- Outside the harness-process exception and the five record families below,
+  the existing catalog-membership rule for harness, provider, model, effort,
+  and context is unchanged.
+
+### Recorded selections
+
+A recorded selection is the metadata held by a record in these fields:
+
+| Record family | Recorded selection fields |
+|---|---|
+| sessions | `harness`, `provider`, `model`, `thinkingLevel`, `modelContext` |
+| turns | `harness`, `model`, `thinkingLevel`, `modelContext` |
+| transcript messages | `harness`, `provider`, `model`, `effort` |
+| assignments | `holderHarness`, `holderProvider` |
+| attests | `byHarness`, `byProvider` |
+
+The shared serializer SHALL report these selections without checking
+membership in the live harness or model catalog. A recorded ID remains
+readable when the current catalog excludes it or the resident harness is
+disabled. For example, a session with recorded model `retired-sonnet` and
+effort `xhigh` retains both values when the live model catalog is empty.
+
+Preserve field names, order, types, nullability, and explicitly recorded
+provider values. An assignment's null `holderProvider` stays null;
+a turn has no provider field. Transcript `context` remains opaque nullable
+`J`. For a transcript message with no explicit provider, legacy inference
+uses only retained harness and model evidence. A known single-owner adapter
+may identify its provider from the retained harness. Pi requires a reserved
+provider namespace in the retained model. An unknown harness or ambiguous
+model retains a null provider. This inference uses neither the current
+resident harness nor the live model catalog.
+
+Declared wire shape and closed lifecycle enum checks still apply. For example,
+a numeric session `model` or an unknown session `state` is malformed. REST
+returns `500 projection_invalid` for a malformed projection and Firehose
+emits no malformed item. Existing authorization and visibility apply, and
+canonical REST and the corresponding Firehose payload use identical item
+bytes. Spawn, tune, and set_harness still validate new choices at selection
+time, including choices whose historical values remain readable.
 
 ## Canonical array and map order
 
@@ -423,9 +460,10 @@ and the applicable route and catalog rules.
   `(model, effort, context-or-empty)`; MCP servers by name; documents by path.
 - transcript attachments preserve stored attachment ordinal. Assignment files,
   decision options, and opaque J arrays preserve author order.
-- `SessionCapabilities.setHarness.options` preserves registered harness-catalog
-  order. It contains each registered harness exactly once; the resident harness
-  is disabled and each other harness is enabled.
+- In the supported form, `SessionCapabilities.setHarness.options` preserves
+  enabled registry order. It contains each enabled registry entry exactly
+  once, with the resident harness's option disabled and every other option
+  enabled.
 - tool-call `truncated` sorts by `field` in the order `rawInput`,
   `rawOutput`, `content`.
 - topline memberships sort by `(linkedAt, id)`; concerns by `(createdAt, id)`.
