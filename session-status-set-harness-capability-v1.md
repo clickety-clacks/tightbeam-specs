@@ -60,10 +60,10 @@ Let an authorized client distinguish these three wire cases:
   session entry and each rebuildable session notice use this item through the shared
   session serializer.
 - **Registered harness catalog**: the ordered harness entries exposed by the same
-  build-owned registry that validates the `harness` field of `tune set_harness` and
-  supplies the harness catalog in `/api/org` and `/api/catalog/harnesses`. Each entry
-  has one nonempty public wire name, and no two entries have the same wire name. This
-  is the canonical org capability-vocabulary seam, not host or credential readiness.
+  enabled harness registry used to resolve the `harness` field of
+  `tune set_harness`. Each entry has one nonempty public wire name, and no two
+  entries have the same wire name. The registry describes adapter identity;
+  model catalog health and host and credential readiness are separate.
 - **Resident harness**: the exact `harness` value on the authorized session row used
   to build the item.
 - **Structurally selectable harness**: a registered harness whose wire name differs
@@ -105,9 +105,9 @@ Let an authorized client distinguish these three wire cases:
 1. The existing session visibility function can select one authorized session row
    before any session item is serialized. An authorization test falsifies this if a
    denied caller reaches the capability derivation seam.
-2. The resident harness on each served session row names one entry in the registered
-   harness catalog. A serializer test falsifies this if a current producer can emit a
-   session item whose resident harness is absent from the catalog.
+2. A served session can retain a resident harness absent from the enabled
+   registry. The serializer preserves that recorded ID and derives the
+   capability separately under SH2.
 3. A client replaces its session map from a fresh authorized REST snapshot after
    connection loss or a refused firehose protocol version, as required by the
    existing firehose recovery contract.
@@ -137,18 +137,25 @@ The amended R7 session field order is:
 `thinkingLevel`, `modelContext`, `host`, `clearedThroughSeq`, `state`,
 `createdAt`, `updatedAt`, `mechanicalStatus`, `capabilities`, `rowVersion`.
 
-SH2. One pure derivation receives only the authorized session row and the registered
-harness catalog. It emits the unsupported form with reason exactly
-`session is not active` when `state` is not `active`. Otherwise, it creates one
-harness option for each registered harness in registry order. It emits the supported
-form when at least one option has `enabled:true`. It emits the unsupported form with
-reason exactly `no alternate harness is registered` when no option is enabled.
-The current producer refuses activation when its build-owned catalog has an empty or
-duplicate wire name. If an authorized served session names no catalog entry, the
-serializer fails the complete session representation before writing response or
-notice bytes; it never emits a partial item or invents an option. [AC1, AC2]
+SH2. One pure derivation receives only the authorized session row and the
+enabled harness registry. It checks these cases in order:
 
-SH3. The derivation sets `title` and `value` to the entry's exact wire name. It sets
+1. For a state other than `active`, emit the unsupported form with reason
+   exactly `session is not active`.
+2. For an active session whose exact resident harness is absent from the
+   enabled registry, emit the unsupported form with reason exactly
+   `resident harness is not enabled`. Keep the session readable with its
+   recorded harness.
+3. If the enabled registry contains only the resident, emit the unsupported
+   form with reason exactly `no alternate harness is registered`.
+4. Otherwise emit the supported form with one option per enabled registry
+   entry, in registry order.
+
+Each unsupported form omits `options`. The build-owned registry requires
+nonempty, unique wire names. [AC1, AC2]
+
+SH3. For the supported form, the derivation sets `title` and `value` to the
+entry's exact wire name. It sets
 `enabled:false` only for the resident harness and `enabled:true` for each other
 registered harness. It preserves registry order. It does not inspect or infer model
 inventory, catalog health, credentials, provider, identity, adapter readiness, turn
@@ -326,10 +333,12 @@ AC2 — Unsupported closed shape (SH2)
 - Given a build-owned registry with an empty or duplicate wire name, when the current
   producer activation gate runs, then activation fails before any current-producer
   session representation is served.
-- Given an authorized session whose resident harness is absent from an otherwise
-  valid catalog, when any SH5 representation is requested or published, then the
-  complete representation fails before response or notice bytes and no partial
-  session item is emitted.
+- Given an authorized active session whose resident harness is absent from a
+  valid enabled registry, each applicable SH5 read or notice preserves the
+  recorded ID and carries exactly
+  `{"supported":false,"reason":"resident harness is not enabled"}`.
+- Given a retired session whose resident harness is absent from the enabled
+  registry, the inactive reason takes precedence and the item remains readable.
 
 AC3 — Absent-form and version compatibility (SH1, SH8, SH9)
 

@@ -1334,8 +1334,12 @@ array order. An unknown enum value fails serialization and emits no partial
 response.
 
 The preceding unknown-enum failure applies to closed enums. `messageType` and
-`marker.kind` are the two open reader domains defined by R7m; an unrecognized
-string remains valid.
+`marker.kind` are the open discriminators defined by R7m. An unrecognized
+string remains valid. Sessions, turns, transcript messages, assignments, and
+attests follow the wire schema's [Recorded selections](rest-state-api-v1-wire-schema.md#recorded-selections)
+rule. Stored selections remain readable independently of live catalog
+membership. New selections through spawn, tune, and set_harness keep their
+applicable catalog validation.
 
 R7b. `/download/:assetId` returns bytes, not a JSON projection. The asset row
 is its sole authorization metadata; no inferred artifact or work-item link
@@ -2627,7 +2631,10 @@ canonical.
 
 G9 has no open question. `session-status-set-harness-capability-v1.md` closes
 the capability forms, derivation, representation equality, protocol refusal,
-recovery, and atomic activation boundary.
+recovery, and atomic activation boundary. G9 SH2 keeps an authorized
+historical session readable when its resident harness is outside the enabled
+registry. For an active session in that case, `setHarness` is
+`{"supported":false,"reason":"resident harness is not enabled"}`.
 
 SQ1. **RULED 2026-08-25 — transport existing `asUser`.** Remove the
 prohibition on an `asUser` GET parameter. It only transports the CLI's
