@@ -870,7 +870,7 @@ R5a. Stable collection orders and cursor tuples are:
 | rails | `(name)` |
 | config | `(key)` |
 | host environment | `(host, harness, name)` |
-| harness processes | `(startedAt, id)` |
+| harness processes | `(createdAt, id)` |
 | users | `(createdAt, userId)` |
 | devices | `(createdAt, deviceId)` |
 | read markers | `(userId, scopeKey)` |
@@ -991,7 +991,7 @@ R6. Filters are whitelisted per resource:
 | rails | mode, tool |
 | config | key exact |
 | host environment | host, harness, name exact |
-| harness processes | sessionKey, host, harness, provider, model, state |
+| harness processes | host exact, harness exact, state |
 | users and devices | status and ownership filters |
 | read markers | caller user by default (every user for the AU1a observer principal, AU1b); scopeKey exact or prefix |
 | facts | kind exact, scope exact, origin exact, tsFromInclusive, tsToExclusive |
@@ -1321,7 +1321,11 @@ environment names are sorted and their values never enter the projection.
 | rails | `name`, `on`, `mode`, `tool`, `pattern`, `text`, `dependencyVersion` |
 | config | `key`, `value`, `updatedAt`, `rowVersion` |
 | host environment | `host`, `harness`, `name`, `value`, `valuePresent`, `updatedAt`, `rowVersion` |
-| harness processes | `id`, `sessionKey`, `host`, `harness`, `provider`, `model`, `pid`, `state`, `startedAt`, `endedAt`, `rowVersion` |
+| harness processes | `id`, `host`, `harness`, `pid`, `state`, `createdAt`, `resolvedAt` |
+
+For harness processes, `id` is the stored launch ID and `harness` is the
+recorded harness ID. The collection matches the `harness` filter against that
+stored string. The process projection is an admin-only REST collection.
 
 R7c. `rest-state-api-v1-wire-schema.md` is normative. A route is not frozen
 under M1 until its R7/R7a field row and wire-schema row both exist. The wire
