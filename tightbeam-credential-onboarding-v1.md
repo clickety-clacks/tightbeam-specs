@@ -131,8 +131,11 @@ Codex runtime refreshes and owns `auth.json`; Claude's token is non-rotating.
 
 ## Guided onboarding (provider-specific — the verified mechanisms)
 
-`tightbeam onboard <provider>` — per-host, admin-tier, thin CLI. The verified mechanisms (full detail
-in `served-identity-home-projection-v1` §5):
+`tightbeam onboard <provider>` — per-host, admin-tier, thin CLI. The command
+takes a selector for an implemented onboarding flow. Stored provider IDs
+follow the [wire identifier rules](rest-state-api-v1-wire-schema.md#harness-and-provider-identifiers).
+The two mechanisms verified for this draft are documented in
+`served-identity-home-projection-v1` §5:
 
 - **Codex / OpenAI — device-code (RFC 8628), verified live.** Present verification URL + one-time
   code (device `https://auth.openai.com/codex/device`; authorize

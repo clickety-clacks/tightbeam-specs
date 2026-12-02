@@ -670,7 +670,7 @@ items for Codex. It reports the observed Codex result sizes and the share of
 results the server cuts at 64 KiB; at around 5% or more, the bound is
 reconsidered as a product question (§8).
 
-A3. Compaction on both harnesses. Given a subscription with
+A3. Compaction in the Claude and Codex acceptance cases. Given a subscription with
 `classes:["transition.","tool_call."]`, when the operator sends `/compact` to a
 Claude session and then to a Codex session, then each session's transcript gains
 one `context-compacted` marker, announced as `transition.recorded` and not as

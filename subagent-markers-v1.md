@@ -104,7 +104,8 @@ unit and this spec has been violated.
    marker's write and condition-fact filing are themselves one transaction (Mechanism §3),
    these two transactions serialize: every STOP is either visible to step (2) or matched by
    the forward-only condition path — no interleaving loses the event.
-5. **Usage roll-up is OUT of v1.** Neither harness's subagent envelope carries a usage delta
+5. **Usage roll-up is OUT of v1.** The Claude and Codex subagent envelopes examined
+   for this revision carry no usage delta
    (claude's adapter strips the Task `<usage>` trailer; `usage_update` is a separate
    parent-level snapshot Tight Beam currently ignores), and no parent-session usage store
    exists. Roll-up returns as its own follow-up with an authoritative carrier,

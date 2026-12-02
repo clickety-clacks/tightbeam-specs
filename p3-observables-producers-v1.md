@@ -487,8 +487,9 @@ composition; each missing kind denies by its own name).
 
 ### 4C. Why cross-harness/cross-provider and not "model family"
 
-The substrate's neutral truth is the session columns it stores: `harness`
-(`claude`|`codex`) and `provider` (`anthropic`|`openai`). "Family" as a grouping
+The substrate compares the exact strings in its stored `harness` and
+`provider` columns. For example, `claude` and `codex` are harness IDs, and
+`anthropic` and `openai` are provider IDs. "Family" as a grouping
 of distinct models under one provider (opus vs haiku both `anthropic`) is a
 product/engineering taxonomy — it belongs to the org, and the org cannot express
 it in the literal-only algebra anyway. The guidance's "different model family,
@@ -1102,10 +1103,8 @@ a test or a run.
    second fact. Ruled all-open for P3 (the own-worktree/order-same-code intent is
    global to the repo, not per-feature); revisit if a real multi-feature-same-file
    case wants narrowing.
-3. **Cross-provider redundancy today.** `harness` and `provider` are 1:1 in the
-   current catalog (`claude↔anthropic`, `codex↔openai`), so
-   `cross_harness_verdict_kinds` ≡ `cross_provider_verdict_kinds` now. Both are
-   shipped because the mapping can diverge (a future harness on an existing
-   provider) and the org picks its axis. Flag: if the catalog is guaranteed 1:1
-   forever, one fact suffices — but that guarantee is not the substrate's to
-   make.
+3. **Cross-harness and cross-provider comparisons.** In a catalog with
+   one-to-one example pairs `claude↔anthropic` and `codex↔openai`, the two
+   comparisons can agree. They remain independent. A harness can offer models
+   from multiple providers, and multiple harnesses can use the same provider.
+   The org picks which axis its rule enforces.

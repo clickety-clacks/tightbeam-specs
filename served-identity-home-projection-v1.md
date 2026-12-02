@@ -1,7 +1,8 @@
 # Home projection: shared {harness,machine} home + per-session cwd identity — v1
 
 Status: DRAFT r4 (2026-07-24). Greenfield — no production. The design was hardened
-through the live harness spikes cited below. Pending: implementation.
+through the live Claude and Codex spikes cited below. References to both
+harnesses or providers describe those two integration cases. Pending: implementation.
 
 ## Provenance & rationale (why this architecture — do not lose this)
 

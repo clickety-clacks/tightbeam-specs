@@ -5,6 +5,8 @@ implemented "remind tier" (standing-law guidance sections, UserPromptSubmit
 injection, Stop-hook bounces) violates the system's core invariant and MUST
 BE REMOVED as part of this work.
 
+The two-harness acceptance cases below exercise Claude and Codex.
+
 THE INVARIANT (bible §rails, binding): **rails never add guidance.** A rail
 contributes ZERO bytes to any model's context — no standing sections, no
 reminders, no injected obligations. Rails create deterministic guardrails,

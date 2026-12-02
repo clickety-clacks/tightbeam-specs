@@ -25,6 +25,9 @@ by a different mechanism. Neither harness is "the reference." A vendor
 ✖ means the VENDOR lacks it; a tightbeam-side gap is ◐ᵗ. As of this
 audit codex has ZERO true vendor-✖ rows.
 
+The columns record the adapters covered by the 2026-07-25 parity review.
+Clients use the descriptor and capability fields of the served registry.
+
 | ID | Capability | claude status + proof | codex status + proof | Mechanism / notes |
 |---|---|---|---|---|
 | CAP-001 | Sessions, turns, cancel, load | PARITY — `test/acp_adapter_test.exs` new/load/close/cancel contract; `docs/SMOKE.md` steps 3,5,8 | PARITY — same proof | ACP `session/new·load·prompt·cancel·close`; load sends `mcpServers: []`. |

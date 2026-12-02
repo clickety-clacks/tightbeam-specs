@@ -528,7 +528,7 @@ while a turn runs; "which harness" is simply which adapter binary the daemon
 spawns with which environment — the daemon's own thin layer, not an ACP
 concern.
 
-**Adapter selection rule.** Both adapters select a model via
+**Adapter selection rule.** The Claude and Codex adapters in this design select a model via
 `session/set_config_option` with a bare model name; effort rides as a
 `model[effort]` suffix applied through a per-harness effort config option.
 Model selection is applied immediately after `session/new` and after every
@@ -590,8 +590,8 @@ Credentials are STORE ROWS, not loose files: each provider has one Tight-Beam-
 owned store backing file (`auth/<harness>/…`), a metadata record
 (`.tightbeam/credential.json` — onboarded/terminal/expiry), and a symlink from
 each `{harness, machine}` home to the store. Onboarding is a serialized guided
-ceremony per provider (`tightbeam onboard openai|anthropic`); Claude uses the
-NON-ROTATING setup token (raceless under N subprocesses), Codex's rotating
+ceremony for each supported onboarding route (`tightbeam onboard <provider>`).
+For example, Claude uses the NON-ROTATING setup token (raceless under N subprocesses), Codex's rotating
 `auth.json` has a single writer authority with harvest-before-wipe on
 regeneration. A credential proven dead (`account/updated.authMode` terminal
 evidence) PARKS the provider's sessions rather than restarting them, gates new

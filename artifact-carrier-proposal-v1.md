@@ -51,13 +51,13 @@ observation time.
 
 ### 1.3 The second structural fact: "hookless" is a per-call property
 
-Both registered production harnesses have `PreToolUse` today. The registry is
-`[Claude, Codex]` (`lib/tightbeam/harness.ex:72`); Claude receives it via
+The two production adapters at the cited revision, Claude and Codex, expose
+`PreToolUse` (`lib/tightbeam/harness.ex:72`). Claude receives it via
 `settings.json` and Codex via `hooks.json` plus the `CODEX_CONFIG`
 `bypass_hook_trust` spawn seed (`lib/tightbeam/harness/codex.ex:170,180,228,242,589-598`).
 `harness-support.md` CAP-007 records both as PARITY.
 
-So there is no hookless *harness*. There are, unavoidably, hookless *calls* — an
+Even with those adapters, some calls have no hook observation, such as an
 `artifact-record` the hook does not observe:
 
 - the agent invokes the CLI from inside a script it wrote, so the hook sees
@@ -343,9 +343,8 @@ it was proposed to close.
 
 ## 5. Exact behavior per harness
 
-The registry is `[Claude, Codex]` (`lib/tightbeam/harness.ex:72`; `Fixture` is
-test-only). Every row below is the behavior of `artifact-record` under the §2
-recommendation.
+The examples cover the Claude and Codex adapters in the cited revision.
+Every row below is the behavior of `artifact-record` under the §2 recommendation.
 
 ### 5.1 Claude
 
