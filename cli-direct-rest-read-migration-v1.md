@@ -385,7 +385,7 @@ rail, response, and error tests still pass.
 
 ### D3-R9 — M5 compatibility alias inventory
 
-The removal commit must remove these seven route declarations and their outer
+The removal commit must remove these six route declarations and their outer
 compatibility adapters:
 
 - `GET /api/streams`
@@ -394,9 +394,9 @@ compatibility adapters:
 - `GET /api/session-status`
 - `GET /api/work`
 - `GET /api/work/:id`
-- `GET /harnesses`
 
-It must preserve `GET /version`, canonical `/api/...` reads,
+It must preserve `GET /version`, the raw CLI descriptor registry at
+`GET /harnesses`, canonical `/api/...` reads,
 `GET /download/:assetId`, WebSocket upgrades, upload, session-control writes,
 stream writes, and `/agent/dispatch` writes.
 
