@@ -63,7 +63,7 @@ filesystem holes are recorded in D8 and belong to containment.
 3. Lifecycle welded to the session row: mint at spawn, survive boots
    (it is a column), go dark at retire (active-only lookup).
 4. Delivery that heals: the workdir file converges to correct content
-   AND mode at every turn start, on both harnesses, across host
+   AND mode at every turn start in the Claude and Codex acceptance cases, across host
    moves, harness switches, home regenerations, and file wipes.
 5. A typed, race-free caller principal on the dispatch call, for
    consumers whose authorization needs proof (attest-v1 first).
@@ -96,7 +96,7 @@ cleanup at retire. No UI.
   `Adapter.new_session` carries no env; homes are disposable shared
   build outputs. The one per-session place that already exists is the
   session workdir (`work/<digest>`), which every harness tool
-  inherits as cwd. Both harnesses are covered by construction — the
+  inherits as cwd. The Claude and Codex cases are covered by construction — the
   file rides the workdir, not the harness. (Override identities can
   make an adapter effectively private; the workdir remains the
   uniform per-session place either way.)

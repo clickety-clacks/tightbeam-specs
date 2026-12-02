@@ -351,6 +351,19 @@ invalid. The existing shared query/serializer/ordered encoder and version
 source rules in the REST decision-request table note apply identically to
 canonical REST and notices; legacy response shapes remain unchanged.
 
+## Harness and provider identifiers
+
+Harness and provider IDs are opaque strings wherever they appear on the wire,
+including in historical records, catalog entries, and capability option values.
+Clients SHALL accept any ID satisfying the field's declared string type and
+SHALL NOT validate it against a closed list or assume a fixed set of IDs.
+Clients SHALL preserve the exact value in the decoded record and display an
+unrecognized ID as received. Clients SHALL use the applicable descriptor,
+registry, or explicit capability fields to determine available actions and
+SHALL NOT infer capability from an ID. Existing type and nullability rules
+still apply. The server validates new selections using its enabled registry
+and the applicable route and catalog rules.
+
 ## Enum domains
 
 - session kind: `main|dm|custom`; session state: `active|retired`.

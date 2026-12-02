@@ -484,7 +484,8 @@ migration pass through the central schema seam.
 
 ### A-6 — Existing CLI reads
 
-`tightbeam list` adds this bounded object to each host:
+`tightbeam list` adds a bounded object to each host. This example shows a
+host prepared for Claude and Codex:
 
 ```json
 {

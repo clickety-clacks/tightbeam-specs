@@ -29,9 +29,10 @@ harness lists across lib/ and cli/src/. The counts move; the shape is the defect
 
 Call sites state intent. The harness implementation performs it and owns its own constants.
 
-`Tightbeam.Harness` is a **behaviour**, implemented by `Tightbeam.Harness.Codex` and
-`Tightbeam.Harness.Claude`. Every harness-specific literal — env var names, filenames,
-binary and package names, credential paths, ACP `_meta` shapes, containment additions —
+`Tightbeam.Harness` is a **behaviour**. The Codex and Claude implementations
+are the examples from this migration. Every harness-specific literal — env
+var names, filenames, binary and package names, credential paths, ACP
+`_meta` shapes, containment additions —
 is **private to the implementing module**. No struct of fields; a field table is this
 defect one level up. **Harness modules are stateless, not pure**: callbacks perform
 filesystem, process, network, and credential EFFECTS — stateless means no retained
@@ -110,8 +111,8 @@ to touch are the harness's.
 - `containment_additions()` — harness-derived containment grants (containment.ex).
 - (Onboarding is NOT a harness callback. Credential ceremonies are
   PROVIDER-owned and stay where they live today: `credentials.ex`, keyed by provider,
-  public contract `tightbeam onboard openai|anthropic` UNCHANGED. The harness meets
-  credentials only at `prepare_launch` (which takes the resolved credential from the
+  command form `tightbeam onboard <provider>` unchanged by this migration.
+  The harness meets credentials only at `prepare_launch` (which takes the resolved credential from the
   caller for injection) and `harvest_credential` (which RETURNS harvested bytes).
   A multi-provider harness needs no harness ceremony precisely because the
   ceremony belongs to the provider.)
@@ -141,7 +142,8 @@ separating two concepts that were being conflated:
   inference take provider from the selected entry. Today's `model_catalog.ex`
   `provider/1` harness map collapses into the entry stamp.
 - **Credential consumption** is `credential_provider` — WHICH provider's credential this
-  harness consumes, **1:1 in v1** (claude→anthropic, codex→openai). This is what
+  harness consumes. The migration started with one owner per adapter, such as
+  Claude using Anthropic and Codex using OpenAI. In that design the attribute is what
   onboarding completion uses to find affected harnesses (relink each harness where
   `credential_provider == provider`, THROUGH `reconcile_home/3` — today's direct
   `relink_home_entry!` home write in `credentials.ex` moves behind the single writer),
@@ -153,16 +155,17 @@ separating two concepts that were being conflated:
   own provider). Spawn's credential-check-before-catalog-resolution ordering is
   UNCHANGED — readiness is per-harness, not per-entry.
 
-**A multi-provider harness is OUT of v1**: it would need per-entry credential
-resolution and is a spec amendment when a real one arrives, not a v1 abstraction. The
-catalog/billing side is already entry-shaped, so that future costs one attribute
-migration, not a redesign.
+The initial adapter migration covered single-owner routing. When an adapter
+offers models from multiple providers, the selected catalog entry supplies the
+provider for credential resolution.
 
 ### Registry
 
 `Harness.all/0` is the single home of the harness list, replacing every hardcoded
-`[:claude, :codex]`. `Harness.parse!/1` converts a wire string, **raising** on unknown —
-no default-to-claude path. **Registry order is the default order**: `Harness.default/0`
+list such as `[:claude, :codex]`. On paths that resolve an adapter to run,
+`Harness.parse!/1` looks up a name in the registry and raises on an unknown
+name. See the [wire identifier rules](rest-state-api-v1-wire-schema.md#harness-and-provider-identifiers)
+for the client read contract. **Registry order is the default order**: `Harness.default/0`
 returns the configured default harness (from product config — `application.ex` /
 runtime env), falling back to the first registry entry; the doctor task and any
 default-model policy read product configuration, not harness mechanics.
@@ -324,7 +327,7 @@ not a count — the spec text stays review-enforced prose). A new harness ships:
    not prose.
 2. **No `if`/`case` on harness identity outside `Tightbeam.Harness.*`.** Dispatch is via
    the behaviour.
-3. **Unknown harness raises** at the parse boundary.
+3. **Unknown harness raises** when parsing a requested adapter for execution.
 4. **The harness list has one home** (`Harness.all/0`).
 5. **Adding a harness is additive in Elixir**: one module plus one registry entry (Rust
    boundary: §Cross-language).
@@ -465,17 +468,17 @@ from the table is a finding, not an oversight.
   harvest-before-wipe, REMOTE home preservation (parity with current behavior),
   harness-switch ordering, model-inference match semantics, and the ACP lifecycle set
   (new, load, gate attestation, effort apply/rollback, contained/uncontained).
-- Existing behaviour unchanged for both harnesses EXCEPT two named intentional changes:
-  unknown harness raises (was: became claude); provider is read from catalog entries
-  (same values today, different authority).
+- Migration parity uses the Claude and Codex fixtures. Adapter resolution for
+  execution now raises on an unknown name. A selected catalog entry supplies
+  its provider.
 
 ## Not blocking
 
 The persisted enums (`org.ex` SQLite `CHECK`; `subagent_markers` DDL harness `CHECK`
 added by the markers merge) are sites, not risks: greenfield, the
 database may be deleted and recreated. **`config/runtime.exs` is NOT exempt**:
-its harness parsing is a live closed-world parser — it hardcodes the two names and
-cannot accept a third, so it goes through `Harness.parse!/1` like every other boundary,
+the migration baseline hardcoded the Claude and Codex adapter names in
+runtime configuration. Runtime adapter selection goes through `Harness.parse!/1`,
 and the fixture-harness seam test must select the fixture through the runtime/default
 configuration path (not only via explicit spawn params) to prove the whole default
 chain is registry-driven.

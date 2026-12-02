@@ -1,6 +1,7 @@
 # e2e tier map — v1
 
-Status: DRAFT r1
+Status: DRAFT r1. The two-harness test cases below use Claude and Codex
+fixtures.
 
 The ruling (2026-07-26) that this spec implements:
 

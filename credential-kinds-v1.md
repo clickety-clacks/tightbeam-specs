@@ -1,21 +1,20 @@
 # Credential kinds — v1
 
 Decided 2026-07-28. Ruled as an INVARIANT, not a feature: Tight Beam
-supports BOTH credential kinds — API key and subscription token — for BOTH
-harnesses, and reports which kind is active to the client over the clawline
-protocol.
+supports BOTH credential kinds — API key and subscription token — for
+Claude and Codex, and reports the active kind to the client over the
+Clawline protocol.
 
 ## Problem
 
-Today the product supports exactly one kind per harness: claude's subscription
-setup-token, codex's ChatGPT OAuth. No API-key handling exists anywhere
-(verified 2026-07-28 — no ANTHROPIC_API_KEY / OPENAI_API_KEY path in lib/).
-Both harnesses natively support API keys; the product just never wires them.
+At the time of the ruling, Claude used a subscription setup-token and Codex
+used ChatGPT OAuth. Neither path handled API keys (verified 2026-07-28).
+Claude and Codex both natively supported API keys, which Tightbeam had not wired.
 The operator ruled the gap a deficit.
 
 ## Invariants
 
-1. **Both kinds, both harnesses, per host.** Each host's auth store holds one
+1. **Both kinds for Claude and Codex, per host.** Each host's auth store holds one
    ACTIVE credential per provider, of either kind. Kind is host-local config —
    satellite A may run claude on an API key while satellite B runs it on a
    subscription token. No global assumption anywhere.
@@ -64,8 +63,8 @@ The operator ruled the gap a deficit.
 
 ## Acceptance
 
-1. Per harness: an org whose host holds ONLY an API key runs a real turn and
-   derives a live catalog; same for subscription-only. All four cells.
+1. For each of Claude and Codex, a host with only an API key runs a real turn
+   and derives a live catalog. Repeat with only a subscription credential.
 2. Mixed fleet: gateway on subscription, satellite on API key (or reverse) —
    catalogs per host reflect each host's own kind; spawns validate correctly
    (per-host-catalogs already keys this).

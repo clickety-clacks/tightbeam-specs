@@ -54,8 +54,9 @@ script):
    `host_unready`: "host <name> is unreachable: <output>".
 2. DIRS (deploy): ensure `<base>/auth/<harness>`, `<base>/work`,
    `<base>/identity/skills` exist (`mkdir -p` — already idempotent).
-3. ADAPTER (detect, deploy if missing): the adapter binary is
-   `<base>/adapters/node_modules/.bin/<claude-agent-acp|codex-acp>`
+3. ADAPTER (detect, deploy if missing): the path uses the adapter binary, for
+   example `<base>/adapters/node_modules/.bin/claude-agent-acp` or
+   `<base>/adapters/node_modules/.bin/codex-acp`
    remote, or the existing local resolution for the local host (reuse
    Placement's binary-path logic — extract it into a shared helper
    rather than duplicating). Missing remotely → deploy:

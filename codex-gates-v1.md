@@ -1,6 +1,7 @@
 # Codex gates v1 — gate projection for codex homes (implementation spec)
 
-Status: DRAFT.
+Status: DRAFT. References to both harnesses describe the Claude and Codex
+parity scenarios for this implementation.
 
 THE BAR IS "WORKS FOR AGENTS WITH NON-MALICIOUS INTENT" (operator
 ruling). Codex gates are RAILS, not a security boundary — exactly like

@@ -856,7 +856,7 @@ paths (issue #11) as the `input-needed` carrier; the return path follows
 (issue #13). Ships WITH a minimal operating-manual amendment teaching the
 classes and the create-path verb (rubric check 8; Phase 2 expands it).
 Exit: conformance fixtures per seam; classes visible in transcript and
-toplines; live feature-smoke green on both harnesses (deferrable only by
+toplines; live feature-smoke green on the Claude and Codex test legs (deferrable only by
 recorded ruling if no live gateway exists on the 0.2 line at the time).
 
 Existing carriers, absorb rather than duplicate: **notice batching** ("Batch
