@@ -474,7 +474,7 @@ R2. Core model resources:
 | Route | Purpose |
 |---|---|
 | GET /api/org | small org document: archetypes, hosts, model catalog — no embedded session collection |
-| GET /api/catalog/harnesses | canonical harness capability catalog using the v1 response envelope; `/harnesses` keeps its legacy raw-array envelope only during M5 migration and is removed in M8 |
+| GET /api/catalog/harnesses | proposed canonical harness capability catalog using the v1 response envelope. The CLI uses the separate raw-array [descriptor registry](harness-adapter-seam-v1.md#cli-descriptor-registry) at `GET /harnesses`. |
 | GET /api/hosts[, /:host] | paged host registry and host detail; the underlying state resource for `host.registered` |
 | GET /api/sessions | paged sessions |
 | GET /api/sessions/:sessionKey | session detail + mechanical status |
@@ -1961,7 +1961,9 @@ adapter retains the audit-elision and router non-target proofs in
 shapes, authorization, or the M1 query and serializer seams.
 M5. Keep current routes only as migration aliases (/api/streams,
 /api/org-options, /api/session-status, /api/work[/:id],
-/api/trackable-sessions, /harnesses); no new client may adopt them. M6. Migrate
+/api/trackable-sessions); no new client may adopt them. The CLI descriptor
+registry at `GET /harnesses` remains available outside the M5/M8 alias
+migration. M6. Migrate
 Clawline (streams/status aliases → sessions + transcript GETs). M7. Migrate
 ATC off direct SQLite. M8. After M4, M6, and M7 parity acceptance passes,
 remove the listed aliases and every legacy dispatch read path. Dispatch write

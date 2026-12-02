@@ -355,46 +355,55 @@ callback exists; the enumeration lives here and in the test's expectations. If a
 future artifact joins the projection it joins this list and the test in the same
 change.
 
-## Cross-language seam — the Rust CLI (DECIDED: option a, offline-capable)
+## Cross-language seam — the Rust CLI
 
-The CLI obtains everything harness-shaped **from the substrate**; Rust holds no harness
-list (option (b) required a Rust edit per harness, contradicting invariant 5).
+### CLI descriptor registry
 
-**Transport preserves the offline doctor:** the gateway PERSISTS the projection
-to `harnesses.json` beside `gateway.json` at every boot, and `GET /harnesses` serves the
-same bytes live. The CLI reads the FILE first (works with no gateway running — today's
-`tightbeam doctor` behavior), falling back to the route; when neither exists (gateway
-never booted here) the doctor reports what it can and says exactly why the harness
-checks are unavailable. Rust still embeds nothing.
+Authenticated `GET /harnesses` returns HTTP 200 with a raw JSON array in
+enabled harness registry order. The boot-time `harnesses.json` file uses
+the same projection. This CLI compatibility surface has no canonical REST
+envelope and works independently of `/api/catalog/harnesses`.
 
-**The projection surface:**
-each harness module implements `wire_projection() :: binary()` (normalized at the
-boundary) returning **pre-encoded opaque bytes** carrying id, wire_name,
-adapter install package, and adapter process markers (what `probe.rs` matches in
-process listings). NOT ceremony descriptors — onboarding is provider-owned (§Callbacks)
-and its CLI surface is untouched. The **sole Elixir consumers** are the boundary
-serializer (the route + the boot-time file write); an enforcement test asserts, over
-the codebase, that `wire_projection` has exactly those call sites and that no Elixir
-module reads decoded projection keys (grep/AST-level, checked in beside the literal
-scan). This is a wire projection a non-BEAM process consumes — never a descriptor table
-an Elixir call site dispatches on; opacity plus the call-site test is what keeps that
-rejected pattern closed.
-**Rust consumers — the COMPLETE inventory:** `args.rs`
-(harness argument validation, the `claude,codex` default list, AND the HELP TEXT —
-three embedded-name sites: two list-bearing help strings plus the `codex` spawn
-example), `probe.rs` (process markers), and `ceremonies.rs` **assimilation**
-(closed-world harness validation + both adapter package literals — the
-install-package field's named consumer). All replace their embedded lists/literals
-with the fetched projection. Help text renders harness names and examples from the
-projection when one is available and otherwise prints a neutral pointer to the
-EXISTING surface — `tightbeam doctor`, which already reports harness/adapter state
-and consumes the same persisted projection (no new command; an earlier draft named a
-command, "see tightbeam harnesses," that does not exist) — it never embeds names. Acceptance is NEGATIVE as well as
-positive: the fixture test asserts help output contains NO harness name
-absent from the supplied projection (a grep over rendered help against the projection
-set), in addition to the fixture name appearing, across argument validation,
-defaulting, assimilation provisioning, and help rendering. A conformance test asserts
-the projection round-trips every field Rust consumes.
+Each harness entry includes nonempty string `id`, `wire_name`,
+`install_package`, and `cli_binary`, and a string array `process_markers`.
+A CLI decoder skips entries marked `enabled:false` in an ordinary registry
+read. These additive fields are optional:
+
+- `satellite` is a boolean. When absent the CLI uses the legacy default
+  `true`. An explicit `false` makes the harness local-only for assimilation.
+- `providers` is an array. An absent field indicates the legacy format,
+  while an empty array explicitly describes zero providers. Each provider
+  has a nonempty string `id` and optional nonempty strings `command` and
+  `ceremony`. A ceremony requires a command. Provider IDs and present
+  command names are unique within a harness entry. The public projection
+  omits packaged provider setup metadata.
+
+Harness and provider IDs follow the [wire identifier rules](rest-state-api-v1-wire-schema.md#harness-and-provider-identifiers).
+The provider `id` is the stored identifier, `command` is the CLI selector,
+and `ceremony` names an onboarding implementation. For example, an ID
+`local_openai` can have the command `local-openai`. The CLI can read an
+unfamiliar descriptor. Executing a ceremony requires a supported implementation
+in the packaged CLI registry. GitHub onboarding is a separate command path.
+Packaged setup still requires an enabled runnable harness. A provider flow
+for a dormant harness does not satisfy that prerequisite.
+
+### Lookup and write authority
+
+- Help, doctor, and read-only assimilation dry runs may use cached metadata.
+  Mutating assimilation requires the live response and validates each selected
+  harness by its exact `wire_name` and `satellite` capability before any SSH.
+  A failed live lookup or a missing or local-only selected harness refuses
+  before that step.
+- During an authorized onboarding lease, the descriptor lookup locates the
+  executable for the packaged ceremony. With descriptors present, match the
+  packaged provider descriptor. For a legacy row without `providers`, match
+  the packaged harness by wire name. If every row is legacy and there is no
+  match, use the packaged executable. An ambiguous match refuses.
+- When the live lookup fails at transport level during an unexpired lease,
+  the CLI may use cached metadata or the packaged executable. An answered
+  refusal or malformed live response stops the ceremony before vendor execution.
+  Descriptors and cache entries convey metadata. Write authority comes from the
+  existing Gateway authorization and ceremony lease.
 
 ## Sites requiring care — mechanical substitution is NOT behaviour-preserving
 
